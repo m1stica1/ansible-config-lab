@@ -1,0 +1,46 @@
+---
+- name: Deploy a revision to the disposable local service
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Verify the workspace and live service identity
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ playbook_dir }}/tools/lab.py"
+          - guard
+          - "{{ lab_root }}"
+      changed_when: false
+
+    - name: Install only valid candidate configuration
+      ansible.builtin.copy:
+        src: "{{ lab_root }}/candidate.json"
+        dest: "{{ lab_root }}/active.json"
+        mode: "0600"
+        validate: "{{ ansible_playbook_python }} {{ playbook_dir }}/tools/lab.py validate %s"
+      notify: Reload lab service
+
+    - name: Apply pending reload before health verification
+      ansible.builtin.meta: flush_handlers
+
+    - name: Confirm the service actually loaded the desired revision
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ playbook_dir }}/tools/lab.py"
+          - verify
+          - "{{ lab_root }}"
+      changed_when: false
+
+  handlers:
+    - name: Reload lab service
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ playbook_dir }}/tools/lab.py"
+          - reload
+          - "{{ lab_root }}"
