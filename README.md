@@ -2,6 +2,26 @@
 
 A small, runnable configuration-management exercise: deploy a revision to a live HTTP service without editing operating-system configuration or restarting an unrelated process.
 
+> **Learning lab · Ansible · Python · GitHub Actions / GitLab CI**  
+> Local verification: all 3 acceptance scenarios passed. No successful hosted CI run is claimed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Candidate JSON"] --> B["Ansible copy + validation"]
+    B -->|Invalid| C["Keep active configuration"]
+    B -->|Valid and changed| D["Notify reload handler"]
+    B -->|Unchanged| E["No reload"]
+    D --> F["Live HTTP service"]
+    E --> F
+    F --> G["Verify served revision"]
+```
+
+**What to look for:** valid changes trigger exactly one reload, identical changes are idempotent, and invalid candidates leave the active file and served revision unchanged.
+
+[Run locally](#run-locally) · [Deployment flow](#deployment-flow) · [Scope and limitations](#scope-and-limitations)
+
 ## Run locally
 
 Requires Linux or WSL2, Python 3.12+ and access to PyPI for the initial dependency installation. No Docker, SSH server, root privileges or cloud account is required.
