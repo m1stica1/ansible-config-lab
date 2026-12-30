@@ -50,9 +50,15 @@ The runner creates a temporary `.lab/run-*` directory, starts the service on a r
 
 ## Verified results
 
+### Local verification on 2026-12-30
+
+In a disposable Linux container with Python 3.12.16 and ansible-core 2.20.12, the syntax check and **all three acceptance scenarios** passed. Reapplying v2 reported `changed=0`. The invalid candidate produced the expected `failed=1`, the service kept serving v2 and the suite exited with code 0 after exactly one reload.
+
 ### GitHub Actions
 
-[Run #2](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516) **passed** on 2026-12-28 UTC at [`afa4d08`](https://github.com/m1stica1/ansible-config-lab/commit/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7). [Workflow](.github/workflows/acceptance.yml)
+[Run #3 · status and logs](https://github.com/m1stica1/ansible-config-lab/actions/runs/52821662624) · [`4d5d2b3`](https://github.com/m1stica1/ansible-config-lab/commit/4d5d2b330deb0eaf26c2f2364f1797c0d1450a6c) · 2026-12-30 UTC · [Workflow](.github/workflows/acceptance.yml)
+
+[Run #2](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516) **passed** on 2026-12-28 UTC at [`afa4d08`](https://github.com/m1stica1/ansible-config-lab/commit/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7).
 
 The [Ubuntu 24.04 job](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252) passed the playbook syntax check and **all three acceptance scenarios**. The service reloaded **exactly once**.
 
@@ -62,7 +68,7 @@ The [Ubuntu 24.04 job](https://github.com/m1stica1/ansible-config-lab/actions/ru
 | Apply v2 again | `changed=0`, `failed=0` | The service kept v2. The reload count stayed at one. |
 | Submit `INVALID` | `changed=0`, `failed=1` (expected) | Validation rejected the candidate. The file stayed byte-for-byte unchanged and `GET /health` still reported v2. |
 
-A separate local run with Python 3.12.16 and ansible-core 2.20.12 produced the same results. The [GitLab CI configuration](.gitlab-ci.yml) defines equivalent checks. No GitLab run is reported here.
+The [GitLab CI configuration](.gitlab-ci.yml) defines equivalent checks. No GitLab run is reported here.
 
 ## Scope and limitations
 
