@@ -56,11 +56,9 @@ In a disposable Linux container with Python 3.12.16 and ansible-core 2.20.12, th
 
 ### GitHub Actions
 
-[Run #3 · status and logs](https://github.com/m1stica1/ansible-config-lab/actions/runs/52821662624) · [`4d5d2b3`](https://github.com/m1stica1/ansible-config-lab/commit/4d5d2b330deb0eaf26c2f2364f1797c0d1450a6c) · 2026-12-30 UTC · [Workflow](.github/workflows/acceptance.yml)
+[Run #3](https://github.com/m1stica1/ansible-config-lab/actions/runs/52821662624) **passed** on 2026-12-30 UTC at commit [`4d5d2b3`](https://github.com/m1stica1/ansible-config-lab/commit/4d5d2b330deb0eaf26c2f2364f1797c0d1450a6c). [Workflow](.github/workflows/acceptance.yml)
 
-[Run #2](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516) **passed** on 2026-12-28 UTC at [`afa4d08`](https://github.com/m1stica1/ansible-config-lab/commit/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7).
-
-The [Ubuntu 24.04 job](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252) passed the playbook syntax check and **all three acceptance scenarios**. The service reloaded **exactly once**.
+The [Ubuntu 24.04 job](https://github.com/m1stica1/ansible-config-lab/actions/runs/52821662624/job/163508685538) used ansible-core 2.20.12. The syntax check and **all three acceptance scenarios** passed with **one reload**. The expected validation failure in the last play left v2 in service.
 
 | Scenario | Ansible recap | Observed service state |
 | --- | --- | --- |
