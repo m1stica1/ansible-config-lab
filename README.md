@@ -1,9 +1,10 @@
-# Ansible configuration deployment lab
+# Ansible Config Lab
 
-A small, runnable configuration-management exercise: deploy a revision to a live HTTP service without editing operating-system configuration or restarting an unrelated process.
+[![GitHub Actions on main](https://github.com/m1stica1/ansible-config-lab/actions/workflows/acceptance.yml/badge.svg?branch=main)](https://github.com/m1stica1/ansible-config-lab/actions/workflows/acceptance.yml)
 
-> **Learning lab · Ansible · Python · GitHub Actions / GitLab CI**  
-> Local verification: all 3 acceptance scenarios passed. No successful hosted CI run is claimed.
+Deploy a JSON configuration to a running Python service with Ansible. A valid change triggers one reload. Reapplying the same file skips the reload, and a rejected revision leaves the working configuration intact in memory and on disk.
+
+[Architecture](#architecture) · [Quick start](#quick-start) · [Verified results](#verified-results) · [Scope](#scope-and-limitations)
 
 ## Architecture
 
@@ -18,15 +19,24 @@ flowchart LR
     F --> G["Verify served revision"]
 ```
 
-**What to look for:** valid changes trigger exactly one reload, identical changes are idempotent, and invalid candidates leave the active file and served revision unchanged.
+### Deployment flow
 
-[Run locally](#run-locally) · [Deployment flow](#deployment-flow) · [Scope and limitations](#scope-and-limitations)
+1. The [playbook](deploy.yml) checks the disposable workspace and confirms the identity of the local service using its instance token.
+2. `ansible.builtin.copy` validates the candidate before replacing `active.json`. The [validator](tools/lab.py) requires exactly two fields, a revision such as `v2` and a message of 1–120 characters.
+3. Only a file change notifies the handler. `flush_handlers` runs any pending `POST /reload` before verification.
+4. The service holds its configuration in memory. Ansible checks both the revision and the message returned by `GET /health` against the candidate.
 
-## Run locally
+## Quick start
 
-Requires Linux or WSL2, Python 3.12+ and access to PyPI for the initial dependency installation. No Docker, SSH server, root privileges or cloud account is required.
+Use Linux or WSL2 with Python 3.12 or later and a virtual environment. The initial install needs access to PyPI. The lab runs on localhost without Docker, SSH, root access or a cloud account.
+
+### Run locally
+
+Clone the repository, install the [pinned dependencies](requirements.txt) and run the [acceptance suite](tools/acceptance.py).
 
 ```bash
+git clone https://github.com/m1stica1/ansible-config-lab.git
+cd ansible-config-lab
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -34,29 +44,31 @@ ansible-playbook --syntax-check deploy.yml
 python tools/acceptance.py
 ```
 
-The acceptance runner creates an isolated directory under `.lab/run-*`, starts a temporary service on a random loopback port, and removes its files and stops the process when the test ends.
+The runner creates a temporary `.lab/run-*` directory, starts the service on a random loopback port and supplies the workspace path to Ansible. It stops the service and removes the directory when the suite finishes.
 
-## Deployment flow
+**Expect a failed play in the last step.** The runner deliberately submits an invalid revision. Look for the final `PASS` line and exit code `0` to confirm that the rejection and the other checks succeeded.
 
-1. A local Ansible play verifies that the target workspace belongs to the project and the running service matches its generated instance token.
-2. Ansible's `copy` module validates the candidate before replacing the active JSON file.
-3. Only a changed file notifies the reload handler. The handler reloads the in-memory service configuration over loopback.
-4. The play checks the actual HTTP response after flushing handlers.
+## Verified results
 
-The service intentionally keeps config in memory: a successful file write alone cannot satisfy acceptance.
+### GitHub Actions
 
-| Scenario | Expected result |
-| --- | --- |
-| Valid v2 after v1 | Active and served revision v2; one reload |
-| Same v2 again | Ansible reports `changed=0`; reload count stays one |
-| Invalid revision | Play fails validation; active bytes and served v2 remain unchanged |
+[Run #2](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516) **passed** on 2026-12-28 UTC at [`afa4d08`](https://github.com/m1stica1/ansible-config-lab/commit/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7). [Workflow](.github/workflows/acceptance.yml)
 
-An invalid candidate is an expected negative test, so the complete runner still exits successfully when all assertions pass. The same runner is configured for GitHub Actions and GitLab CI. No hosted CI run is claimed here.
+The [Ubuntu 24.04 job](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252) passed the playbook syntax check and **all three acceptance scenarios**. The service reloaded **exactly once**.
 
-Local verification: Python 3.12.16 and ansible-core 2.20.12, with pinned resolved dependencies. The syntax check and all three acceptance scenarios passed (play recaps: changed=2 / failed=0; changed=0 / failed=0; changed=0 / failed=1 expected). The acceptance runner exited 0. Ansible-core 2.21.7 passed dependency and syntax checks, but its local RPC service requires Unix-domain sockets, which were blocked by the test sandbox; 2.20.12 is the tested dependency for this lab.
+| Scenario | Ansible recap | Observed service state |
+| --- | --- | --- |
+| Upgrade v1 to v2 | `changed=2`, `failed=0` | Ansible updated the file and ran the handler. `GET /health` reported v2. |
+| Apply v2 again | `changed=0`, `failed=0` | The service kept v2. The reload count stayed at one. |
+| Submit `INVALID` | `changed=0`, `failed=1` (expected) | Validation rejected the candidate. The file stayed byte-for-byte unchanged and `GET /health` still reported v2. |
+
+A separate local run with Python 3.12.16 and ansible-core 2.20.12 produced the same results. The [GitLab CI configuration](.gitlab-ci.yml) defines equivalent checks. No GitLab run is reported here.
 
 ## Scope and limitations
 
-This is a disposable single-instance lab, not a production deployment strategy. The toy HTTP service has no external clients, persistent traffic, rolling deployment, TLS, or production authentication. Validation prevents an invalid candidate from replacing the active file; a separate rollback mechanism for failures **after** replacement is not implemented. Run the provided acceptance entry point rather than deploying to arbitrary hosts.
+- The [inventory](inventory.ini) targets one disposable local instance. Use the runner to supply its workspace and start the service.
+- Validation protects the active file before replacement. The playbook has no automatic rollback if a reload or verification fails afterward.
+- The exercise covers neither rolling deployments nor sustained traffic. The demo service has no TLS or production authentication.
+- In the original local sandbox, ansible-core 2.21.7 passed dependency and syntax checks, but the sandbox blocked the Unix-domain sockets needed for its local RPC service. The lab pins 2.20.12 for the tested setup.
 
-AI-assisted learning and portfolio lab. The exercise illustrates Ansible concepts and provides reproducible acceptance checks; it is not evidence of prior commercial project experience.
+This AI-assisted lab demonstrates Ansible behavior in a controlled learning environment.
