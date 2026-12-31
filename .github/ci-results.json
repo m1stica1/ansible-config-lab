@@ -1,0 +1,24 @@
+{
+  "actions": {
+    "checkout": "7.0.1"
+  },
+  "attempt": 1,
+  "date": "2026-12-31",
+  "jobs": {
+    "acceptance": 163832619978
+  },
+  "metrics": {
+    "ansible": "2.20.12",
+    "reloads": 1,
+    "scenarios": 3,
+    "ubuntu": "24.04"
+  },
+  "node20_warning": false,
+  "node24": true,
+  "number": 5,
+  "repo": "ansible-config-lab",
+  "run": 52918469615,
+  "schema": 1,
+  "sha": "14a758f63f401a41e15f184cfa8178519e5fa068",
+  "workflow": "acceptance.yml"
+}
