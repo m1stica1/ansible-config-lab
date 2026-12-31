@@ -56,11 +56,15 @@ In a disposable Linux container with Python 3.12.16 and ansible-core 2.20.12, th
 
 ### GitHub Actions
 
+<!-- ci:results:start -->
+
 [Run #4](https://github.com/m1stica1/ansible-config-lab/actions/runs/52914925179) **passed** on 2026-12-31 UTC at commit [`660c785`](https://github.com/m1stica1/ansible-config-lab/commit/660c78558ec0bd2591be227e59b2906a7ff986b5). [Workflow](.github/workflows/acceptance.yml)
 
 `actions/checkout` v7.0.1 ran on **Node.js 24**. The job log contained no Node.js 20 deprecation warnings.
 
 The [Ubuntu 24.04 job](https://github.com/m1stica1/ansible-config-lab/actions/runs/52914925179/job/163821013879) used ansible-core 2.20.12. The syntax check and **all three acceptance scenarios** passed with **one reload**. The expected validation failure in the last play left v2 in service.
+
+<!-- ci:results:end -->
 
 | Scenario | Ansible recap | Observed service state |
 | --- | --- | --- |
